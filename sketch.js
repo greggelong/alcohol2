@@ -34,35 +34,33 @@ const BASELINE_VAL = 240;
 const HIGH_THRESHOLD = 680;
 const FORTUNE_HOLD_MS = 8000;
 
-// Warm major / pentatonic / Lydian steps (in semitones)
 const PHRASE_INTERVALS = [0, 2, 4, 7, 9, 11, 14, 16, 19];
 const RESOLVE_INTERVALS = [7, 12, 14, 4];
 
-// Short classical-style drinking poems woven with mirror & fold imagery
 const FORTUNES = [
   {
     zh: "杯底邀明月，银笺折作双影。",
-    en: "Raising a cup to the moon—silver paper folds into twin reflections.",
+    en: "CUP TO MOON. SILVER FOLDS TWICE.",
   },
   {
     zh: "醉眼看重镜，一折天地倾。",
-    en: "Tipsy eyes see double mirrors; one fold tilts the sky.",
+    en: "TIPSY EYES. DOUBLE MIRRORS.",
   },
   {
     zh: "酒入清辉里，折角照醒人。",
-    en: "Wine in clear moonlight—a folded corner catches your sobering face.",
+    en: "WINE IN MOONLIGHT. FOLDED SILVER.",
   },
   {
     zh: "半盏春风起，镜中千树摇。",
-    en: "Half a cup of spring breeze—a thousand branches sway inside the glass.",
+    en: "HALF A CUP. TREES SWAY IN GLASS.",
   },
   {
     zh: "对影成三叠，银锋转未休。",
-    en: "Facing your shadow in three folds—the silver edge keeps turning.",
+    en: "THREE FOLDS OF SHADOW SPINNING.",
   },
   {
     zh: "莫笑行步错，折纸亦成舟。",
-    en: "Don't mind a crooked step—even folded paper can float like a boat.",
+    en: "CROOKED STEP. PAPER FLOATS ON.",
   },
 ];
 
@@ -116,7 +114,6 @@ function initSound() {
     envHarm = new p5.Envelope();
     envPad = new p5.Envelope();
 
-    // Soft attack and long tail so notes bloom without a hard edge
     envLead.setADSR(0.14, 1.1, 0.55, 3.8);
     envLead.setRange(0.15, 0);
 
@@ -157,9 +154,9 @@ function initSound() {
       reverbNode.amp(0.75);
     }
 
-    oscLead.freq(293.66); // D4
-    oscHarm.freq(440.0); // A4
-    oscPad.freq(146.83); // D3
+    oscLead.freq(293.66);
+    oscHarm.freq(440.0);
+    oscPad.freq(146.83);
 
     oscLead.start();
     oscHarm.start();
@@ -178,7 +175,7 @@ function clearFlourishTimers() {
 }
 
 function buildRandomFlourishPhrase(highIntensity) {
-  const noteCount = floor(random(5, 8)); // 5 to 7 notes
+  const noteCount = floor(random(5, 8));
   const phrase = [];
   let prevSemi = null;
 
@@ -194,7 +191,6 @@ function buildRandomFlourishPhrase(highIntensity) {
     }
     prevSemi = candidate;
 
-    // Gentle, unhurried spacing with slight human drift
     const baseGap = random(260, 440) * (1.08 - highIntensity * 0.16);
     const stepMs = i === 0 ? 0 : round(baseGap);
     phrase.push({ semi: candidate, stepMs });
@@ -232,7 +228,6 @@ function triggerDrunkenFlourish(highIntensity) {
 
   clearFlourishTimers();
 
-  // Softly shift root across pleasant keys (e.g. C4, D4, E4, G4, A4)
   const rootShiftSemis = random([-2, 0, 2, 5, 7]);
   const rootFreq =
     293.66 * Math.pow(2, rootShiftSemis / 12) * (1 + highIntensity * 0.05);
@@ -253,7 +248,6 @@ function triggerDrunkenFlourish(highIntensity) {
       if (!soundEnabled || !oscLead || !oscHarm || !envLead || !envHarm) return;
 
       const noteFreq = rootFreq * Math.pow(2, step.semi / 12);
-      // Warm octave or soft fifth shimmer with subtle organic detune
       const shimmerRatio = idx % 2 === 0 ? 2.0 : 1.5;
       const shimmerFreq = noteFreq * (shimmerRatio + random(-0.004, 0.004));
 
@@ -296,11 +290,11 @@ function draw() {
 
   const isHigh = mq3Val >= HIGH_THRESHOLD;
   const highIntensity = isHigh
-    ? constrain(map(mq3Val, HIGH_THRESHOLD, SENSOR_MAX, 0.25, 1), 0, 1)
+    ? constrain(map(mq3Val, HIGH_THRESHOLD, SENSOR_MAX, 0.3, 1), 0.3, 1)
     : 0;
 
   if (isHigh) {
-    activeHighIntensity = max(activeHighIntensity * 0.9, highIntensity);
+    activeHighIntensity = max(activeHighIntensity, highIntensity);
     fortuneUntil = now + FORTUNE_HOLD_MS;
 
     if (!wasHigh) {
@@ -308,7 +302,7 @@ function draw() {
       triggerDrunkenFlourish(highIntensity);
     }
   } else {
-    activeHighIntensity *= 0.96;
+    activeHighIntensity *= 0.94;
   }
   wasHigh = isHigh;
 
@@ -318,6 +312,7 @@ function draw() {
 
   if (!camReady || cam.width === 0 || cam.height === 0) {
     if (showFortune) drawFortune(activeHighIntensity, fadeNorm);
+    drawAlcoholMeter(mq3Val, isHigh);
     drawReadout(mq3Val, isHigh, highIntensity, showFortune);
     return;
   }
@@ -328,6 +323,7 @@ function draw() {
     drawFortune(activeHighIntensity, fadeNorm);
   }
 
+  drawAlcoholMeter(mq3Val, isHigh);
   drawReadout(mq3Val, isHigh, highIntensity, showFortune);
 }
 
@@ -384,8 +380,8 @@ function drawFortuneTellerKaleidoscope(t, dt, isHigh, highIntensity) {
   const baseH = baseW * aspect;
 
   const activeSpin = isHigh && rotationEnabled ? rotationSpeedScale : 0;
-  const angVel1 = (0.55 + highIntensity * 2.4) * activeSpin;
-  const angVel2 = -(0.85 + highIntensity * 3.1) * activeSpin;
+  const angVel1 = (0.65 + highIntensity * 2.5) * activeSpin;
+  const angVel2 = -(0.95 + highIntensity * 3.2) * activeSpin;
 
   spinPhase1 += angVel1 * dt;
   spinPhase2 += angVel2 * dt;
@@ -435,36 +431,77 @@ function drawFortuneTellerKaleidoscope(t, dt, isHigh, highIntensity) {
   }
 }
 
+function fitTextSize(str, fontFamily, maxW, startSz, minSz = 18) {
+  textFont(fontFamily);
+  let sz = startSz;
+  textSize(sz);
+  while (sz > minSz && textWidth(str) > maxW) {
+    sz -= 2;
+    textSize(sz);
+  }
+  return sz;
+}
+
 function drawFortune(intensity, fadeNorm) {
   const f = FORTUNES[fortuneIndex % FORTUNES.length];
-  const boxW = min(width * 0.82, 800);
-  const boxH = 122;
-  const bx = (width - boxW) * 0.5;
-  const by = height * 0.5 - boxH * 0.5;
-  const alpha = (205 + intensity * 45) * fadeNorm;
+  const alpha = (240 + intensity * 15) * fadeNorm;
+  if (alpha <= 1) return;
+
+  const maxW = width * 0.9;
+  const zhFont = "sans-serif";
+  const enFont = "monospace";
+
+  const zhSize = fitTextSize(
+    f.zh,
+    zhFont,
+    maxW,
+    min(width * 0.08, height * 0.14, 120),
+    22,
+  );
+  const enSize = fitTextSize(
+    f.en,
+    enFont,
+    maxW,
+    min(width * 0.055, height * 0.09, 80),
+    18,
+  );
+
+  const gap = max(20, min(zhSize, enSize) * 0.5);
+  const zhY = height * 0.5 - gap * 0.5 - zhSize * 0.35;
+  const enY = height * 0.5 + gap * 0.5 + enSize * 0.35;
 
   push();
   noStroke();
-  fill(0, alpha * 0.78);
-  rect(bx, by, boxW, boxH, 4);
-
-  stroke(235, 226, 208, alpha * 0.6);
-  strokeWeight(1);
-  noFill();
-  rect(bx, by, boxW, boxH, 4);
-
-  noStroke();
-  fill(245, 240, 230, alpha);
+  fill(255, alpha);
   textAlign(CENTER, CENTER);
 
-  textFont("sans-serif");
-  textSize(min(28, max(20, width * 0.024)));
-  text(f.zh, width * 0.5, by + boxH * 0.36);
+  textFont(zhFont);
+  textSize(zhSize);
+  text(f.zh, width * 0.5, zhY);
 
-  fill(220, 205, 185, alpha * 0.94);
+  textFont(enFont);
+  textSize(enSize);
+  text(f.en, width * 0.5, enY);
+  pop();
+}
+
+function drawAlcoholMeter(val, isHigh) {
+  const numStr = val.toFixed(0);
+  const meterSize = constrain(min(width * 0.065, height * 0.1, 92), 32, 92);
+
+  push();
+  noStroke();
   textFont("monospace");
-  textSize(min(15, max(12, width * 0.013)));
-  text(f.en, width * 0.5, by + boxH * 0.69);
+  textStyle(BOLD);
+  textAlign(RIGHT, TOP);
+  textSize(meterSize);
+
+  fill(isHigh ? color(255, 245, 210) : color(255, 255, 255));
+  text(numStr, width - 24, 18);
+
+  textSize(max(12, round(meterSize * 0.22)));
+  fill(isHigh ? color(255, 210, 175, 230) : color(220, 225, 235, 190));
+  text(isHigh ? "MQ-3 HIGH" : "MQ-3", width - 24, 18 + meterSize * 1.02);
   pop();
 }
 
