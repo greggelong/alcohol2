@@ -62,6 +62,57 @@ const FORTUNES = [
     zh: "莫笑行步错，折纸亦成舟。",
     en: "CROOKED STEP. PAPER FLOATS ON.",
   },
+  // From Li Bai's 《将进酒》 (Jiang Jin Jiu) — 7-character lines split at the comma
+  {
+    zh: "人生得意须尽欢，莫使金樽空对月。",
+    en: "SEIZE JOY IN LIFE. NEVER LEAVE THE CUP EMPTY TO THE MOON.",
+  },
+  {
+    zh: "天生我材必有用，千金散尽还复来。",
+    en: "BORN WITH PURPOSE. SPENT GOLD ALWAYS RETURNS.",
+  },
+  {
+    zh: "烹羊宰牛且为乐，会须一饮三百杯。",
+    en: "FEAST FOR THE MOMENT. DRINK THREE HUNDRED CUPS.",
+  },
+  {
+    zh: "岑夫子，丹丘生，将进酒，杯莫停。",
+    en: "OLD FRIENDS, RAISE THE WINE. DO NOT STOP THE CUP.",
+  },
+  {
+    zh: "钟鼓馔玉不足贵，但愿长醉不复醒。",
+    en: "RICHES MEAN NOTHING. STAY DRUNK AND NEVER WAKE.",
+  },
+  {
+    zh: "古来圣贤皆寂寞，惟有饮者留其名。",
+    en: "SAINTS FADE INTO SILENCE. ONLY DRINKERS LEAVE A NAME.",
+  },
+  {
+    zh: "五花马，千金裘，呼儿将出换美酒。",
+    en: "TRADE FINE HORSES AND FURS FOR GOOD WINE.",
+  },
+  {
+    zh: "与尔同销万古愁。",
+    en: "DISSOLVE TEN THOUSAND YEARS OF SORROW TOGETHER.",
+  },
+
+  // Classical-style mirror, silver & folding fortunes
+  {
+    zh: "银屏照影千重浪，一息吹开万里云。",
+    en: "SILVER MIRRORS A THOUSAND WAVES. ONE BREATH PARTS THE CLOUDS.",
+  },
+  {
+    zh: "醉里乾坤随镜转，醒时风月入怀来。",
+    en: "DRUNK, THE UNIVERSE SPINS. SOBER, MOONLIGHT ENTERS.",
+  },
+  {
+    zh: "折纸成舟浮碧海，举杯邀影共徘徊。",
+    en: "FOLDED PAPER FLOATS THE SEA. SHADOWS WANDER TOGETHER.",
+  },
+  {
+    zh: "莫问前程多少路，且看银镜几回圆。",
+    en: "ASK NOT THE ROAD AHEAD. WATCH SILVER TURN FULL.",
+  },
 ];
 
 function setup() {
